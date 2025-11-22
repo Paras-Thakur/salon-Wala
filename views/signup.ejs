@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Salon Wala</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/home.css">
+</head>
+<body>
+    <!-- Navbar intentionally hidden on signup page -->
+
+    <!-- Signup Content -->
+    <section class="signup-page">
+        <div class="auth-background"></div>
+        <div class="container">
+            <div class="auth-form-container">
+                <div class="auth-header">
+                    <h1>Join Salon Wala</h1>
+                    <p>Create your account to book appointments and enjoy our services.</p>
+                </div>
+                
+                <% if (typeof error !== 'undefined') { %>
+                    <div class="error-message">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <%= error %>
+                    </div>
+                <% } %>
+                
+                <form class="auth-form" method="POST" action="/signup">
+                    <div class="form-group">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" name="name" value="<%= typeof formData !== 'undefined' ? formData.name : '' %>" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" value="<%= typeof formData !== 'undefined' ? formData.email : '' %>" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <div class="password-container">
+                            <input type="password" id="password" name="password" required>
+                            <div class="password-strength">
+                                <div class="strength-bar">
+                                    <div class="strength-fill" id="strength-fill"></div>
+                                </div>
+                                <span class="strength-text" id="strength-text">Enter a password</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>I am a:</label>
+                        <div class="role-selection">
+                            <label class="role-option">
+                                <input type="radio" name="role" value="user" <%= typeof formData !== 'undefined' && formData.role === 'user' ? 'checked' : 'checked' %>>
+                                <span class="role-label">
+                                    <i class="fas fa-user"></i>
+                                    Customer
+                                </span>
+                            </label>
+                            <label class="role-option">
+                                <input type="radio" name="role" value="owner" <%= typeof formData !== 'undefined' && formData.role === 'owner' ? 'checked' : '' %>>
+                                <span class="role-label">
+                                    <i class="fas fa-store"></i>
+                                    Salon Owner
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="auth-btn">
+                        <span>Create Account</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                    
+                    <p class="auth-link">Already have an account? <a href="/login">Login here</a></p>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer intentionally hidden on signup page -->
+
+    <script src="/js/main.js"></script>
+</body>
+</html>

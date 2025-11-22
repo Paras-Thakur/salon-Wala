@@ -1,0 +1,53 @@
+<!-- Responsive Navbar (v3) -->
+<nav class="nv3" role="navigation">
+	<div class="nv3-wrap">
+		<!-- Left: Logo + Brand -->
+		<a href="/" class="nv3-logo" aria-label="Home">
+			<img src="/images/logo.jpeg" alt="Logo" class="nv3-logo-img">
+			<span class="nv3-brand">Salon Wala</span>
+		</a>
+
+		<!-- Center: Nav Links -->
+		<ul class="nv3-menu" id="nv3Menu">
+			<li class="nv3-item"><a href="/" class="nv3-link">Home</a></li>
+			<li class="nv3-item nv3-optional"><a href="/?section=gallery" class="nv3-link">Our Gallery</a></li>
+			<li class="nv3-item"><a href="/services" class="nv3-link">Services</a></li>
+			<li class="nv3-item"><a href="/salon-booking" class="nv3-link">Book Appointment</a></li>
+			<% if (session && session.userId && session.userRole === 'user') { %>
+				<li class="nv3-item"><a href="/my-appointments" class="nv3-link">My Appointments</a></li>
+			<% } %>
+			<% if (session && session.userId && session.userRole === 'owner') { %>
+				<li class="nv3-item"><a href="/owner-dashboard" class="nv3-link">Dashboard</a></li>
+			<% } %>
+		</ul>
+
+		<!-- Right: Actions -->
+		<div class="nv3-actions">
+			<!-- Settings icon navigates to Profile -->
+			<% if (session && session.userId) { %>
+				<a href="/profile" class="nv3-icon" title="Settings">
+					<i class="fas fa-cog" aria-hidden="true"></i>
+				</a>
+			<% } %>
+
+			<!-- Auth actions -->
+			<% if (session && session.userId) { %>
+				<a href="/profile" class="nv3-icon" title="Profile">
+					<i class="fas fa-user" aria-hidden="true"></i>
+				</a>
+				<span class="nv3-username"><%= session.userName %></span>
+				<% if (currentPath === '/') { %>
+					<a href="/logout" class="nv3-link logout-btn" title="Logout">Logout</a>
+				<% } %>
+			<% } else { %>
+				<a href="/login" class="nv3-link login-btn" title="Login">Login</a>
+				<a href="/signup" class="nv3-link signup-btn" title="Sign up">Sign Up</a>
+			<% } %>
+
+			<!-- Hamburger -->
+			<button class="nv3-burger" id="nv3Burger" aria-label="Toggle menu" aria-controls="nv3Menu" aria-expanded="false">
+				<span></span><span></span><span></span>
+			</button>
+		</div>
+	</div>
+</nav>

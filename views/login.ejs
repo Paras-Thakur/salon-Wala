@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Salon Wala</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/home.css">
+</head>
+<body>
+    <!-- Navbar intentionally hidden on login page -->
+
+    <!-- Login Content -->
+    <section class="login-page">
+        <div class="auth-background login-bg"></div>
+        <div class="container">
+            <div class="auth-form-container">
+                <div class="auth-header">
+                    <h1>Welcome Back</h1>
+                    <p>Sign in to your Salon Wala account</p>
+                    <% if (typeof redirect !== 'undefined' && redirect) { %>
+                        <div class="info-message">
+                            <i class="fas fa-info-circle"></i>
+                            Please log in to access the booking system
+                        </div>
+                    <% } %>
+                </div>
+                
+                <% if (typeof error !== 'undefined') { %>
+                    <div class="error-message">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <%= error %>
+                    </div>
+                <% } %>
+                
+                <% if (typeof message !== 'undefined') { %>
+                    <div class="success-message">
+                        <i class="fas fa-check-circle"></i>
+                        <%= message %>
+                    </div>
+                <% } %>
+                
+                <form class="auth-form" method="POST" action="/login">
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" value="<%= typeof formData !== 'undefined' ? formData.email : '' %>" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+                    
+                    <button type="submit" class="auth-btn">
+                        <span>Sign In</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                    
+                    <p class="auth-link">Don't have an account? <a href="/signup">Sign up here</a></p>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer intentionally hidden on login page -->
+
+    <script src="/js/main.js"></script>
+</body>
+</html>

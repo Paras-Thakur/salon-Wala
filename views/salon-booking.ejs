@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salon Booking - Find Your Perfect Salon</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <link rel="stylesheet" href="/css/home.css">
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .booking-header {
+            text-align: center;
+            padding: 60px 0 40px;
+        }
+
+        .booking-header h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f28ab2, #ff6f91);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+        }
+
+        .booking-header p {
+            font-size: 1.2rem;
+            color: #666;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Main Content Layout */
+        .booking-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+
+        /* Left Side - Booking Form */
+        .booking-form {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .form-section {
+            margin-bottom: 35px;
+        }
+
+        .form-section h3 {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .form-section h3 i {
+            color: #f28ab2;
+            font-size: 1.3rem;
+        }
+
+        /* Location Input */
+        .location-input-wrapper {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .location-buttons {
+            display: flex;
+            flex-direction: row;
+            gap: 10px;
+        }
+
+        #locationInput {
+            width: 100%;
+            padding: 22px 24px;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            min-height: 60px;
+        }
+
+        #locationInput:focus {
+            outline: none;
+            border-color: #f28ab2;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(242, 138, 178, 0.1);
+        }
+
+        #useLocationBtn {
+            background: linear-gradient(135deg, #f28ab2, #ff6f91);
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            min-width: 120px;
+            justify-content: center;
+        }
+
+        #useLocationBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(242, 138, 178, 0.3);
+        }
+
+        #useLocationBtn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        #searchLocationBtn {
+            background: linear-gradient(135deg, #f28ab2, #ff6f91);
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            min-width: 120px;
+            justify-content: center;
+        }
+
+        #searchLocationBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(242, 138, 178, 0.3);
+        }
+
+        #searchLocationBtn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Location Suggestions */
+        .location-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid #f28ab2;
+            border-top: none;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            display: none;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .suggestion-item {
+            padding: 15px 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        .suggestion-item:hover {
+            background: linear-gradient(135deg, rgba(242, 138, 178, 0.1), rgba(255, 111, 145, 0.1));
+        }
+
+        .suggestion-item i {
+            color: #f28ab2;
+            font-size: 1rem;
+        }
+
+        .suggestion-text {
+            flex: 1;
+        }
+
+        .suggestion-main {
+            font-weight: 600;
+            color: #333;
+            font-size: 1rem;
+        }
+
+        .suggestion-details {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 2px;
+        }
+
+        /* Services Header */
+        .services-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .gender-dropdown {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .gender-dropdown label {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95rem;
+        }
+
+        .gender-dropdown select {
+            padding: 8px 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            background: #f8f9fa;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+
+        .gender-dropdown select:focus {
+            outline: none;
+            border-color: #f28ab2;
+            background: white;
+        }
+
+        .gender-dropdown select:hover {
+            border-color: #f28ab2;
+        }
+
+        /* Services Grid */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .service-btn {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .service-btn:hover {
+            background: #f0f0f0;
+            border-color: #f28ab2;
+            transform: translateY(-2px);
+        }
+
+        .service-btn.selected {
+            background: linear-gradient(135deg, rgba(242, 138, 178, 0.1), rgba(255, 111, 145, 0.1));
+            border-color: #f28ab2;
+            color: #f28ab2;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(242, 138, 178, 0.2);
+        }
+
+        .service-btn i {
+            font-size: 1.8rem;
+            color: #666;
+            transition: color 0.3s ease;
+        }
+
+        .service-btn.selected i {
+            color: #f28ab2;
+        }
+
+        /* Date & Time */
+        .datetime-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .datetime-container input {
+            width: 100%;
+            padding: 18px 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .datetime-container input:focus {
+            outline: none;
+            border-color: #f28ab2;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(242, 138, 178, 0.1);
+        }
+
+        /* Find Salons Button */
+        #findSalonsBtn {
+            background: linear-gradient(135deg, #f28ab2, #ff6f91);
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 40px auto 0;
+            justify-content: center;
+            box-shadow: 0 8px 25px rgba(242, 138, 178, 0.3);
+            width: 100%;
+        }
+
+        #findSalonsBtn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(242, 138, 178, 0.4);
+        }
+
+        #findSalonsBtn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Right Side - Map & Summary */
+        .booking-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .sidebar-card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar-card h3 {
+            font-size: 1.4rem;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-card h3 i {
+            color: #f28ab2;
+        }
+
+        /* Map */
+        #locationMap {
+            height: 300px;
+            width: 100%;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .map-instructions {
+            font-size: 0.9rem;
+            color: #666;
+            text-align: center;
+            margin: 0;
+            font-style: italic;
+        }
+
+        /* Booking Summary */
+        .summary-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #f28ab2;
+        }
+
+        .summary-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .summary-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #f28ab2, #ff6f91);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.1rem;
+        }
+
+        .summary-content {
+            flex: 1;
+        }
+
+        .summary-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 3px;
+        }
+
+        .summary-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .summary-value.empty {
+            color: #999;
+            font-style: italic;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .booking-content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .booking-header h1 {
+                font-size: 2.5rem;
+            }
+
+            .booking-form {
+                padding: 25px;
+            }
+
+            .form-section h3 {
+                font-size: 1.3rem;
+            }
+
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .datetime-container {
+                grid-template-columns: 1fr;
+            }
+
+            .location-buttons {
+                flex-direction: row;
+                gap: 10px;
+                width: 100%;
+            }
+
+            #searchLocationBtn, #useLocationBtn {
+                min-width: 100px;
+                flex: 1;
+                padding: 10px 14px;
+                font-size: 0.8rem;
+            }
+
+            #locationInput {
+                padding: 18px 20px;
+                font-size: 1rem;
+                min-height: 50px;
+            }
+
+            .location-suggestions {
+                position: relative;
+                border: 2px solid #f28ab2;
+                border-radius: 15px;
+                margin-top: 5px;
+            }
+
+            #useLocationBtn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .sidebar-card {
+                padding: 25px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .booking-header h1 {
+                font-size: 2rem;
+            }
+
+            .booking-form {
+                padding: 20px;
+            }
+
+            .sidebar-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <%- include('partials/navbar') %>
+    <div class="container" style="margin-top:20px;">
+        <div class="booking-header">
+            <h1>Book Your Salon Appointment</h1>
+            <p>Find the perfect salon near you and book your services with ease</p>
+        </div>
+
+        <div class="booking-content">
+            <!-- Left Side - Booking Form -->
+            <div class="booking-form">
+                <!-- Location Section -->
+                <div class="form-section">
+                    <h3><i class="fas fa-map-marker-alt"></i> Enter Location</h3>
+                    <div class="location-input-wrapper">
+                        <input type="text" id="locationInput" placeholder="Enter your address, city, or postal code">
+                        <div id="locationSuggestions" class="location-suggestions"></div>
+                    </div>
+                    <div class="location-buttons">
+                        <button id="searchLocationBtn">
+                            <i class="fas fa-search"></i>
+                            <span>Search</span>
+                        </button>
+                        <button id="useLocationBtn">
+                            <i class="fas fa-crosshairs"></i>
+                            <span>Use My Location</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Services Section -->
+                <div class="form-section">
+                    <div class="services-header">
+                        <h3><i class="fas fa-spa"></i> Select Services</h3>
+                        <div class="gender-dropdown">
+                            <label for="genderSelect">Gender:</label>
+                            <select id="genderSelect">
+                                <option value="all">All Services</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="services-grid" id="servicesGrid">
+                        <!-- Services will be populated by JavaScript based on gender selection -->
+                    </div>
+                </div>
+
+                <!-- Date & Time Section -->
+                <div class="form-section">
+                    <h3><i class="fas fa-calendar-alt"></i> Preferred Date & Time</h3>
+                    <div class="datetime-container">
+                        <input type="date" id="dateInput">
+                        <input type="time" id="timeInput">
+                    </div>
+                </div>
+
+                <button id="findSalonsBtn">
+                    <i class="fas fa-search"></i>
+                    <span>Find Salons</span>
+                </button>
+            </div>
+
+            <!-- Right Side - Map & Summary -->
+            <div class="booking-sidebar">
+                <!-- Map Card -->
+                <div class="sidebar-card">
+                    <h3><i class="fas fa-map"></i> Location Map</h3>
+                    <div id="locationMap"></div>
+                    <p class="map-instructions">Your selected location will appear on the map</p>
+                </div>
+
+                <!-- Booking Summary Card -->
+                <div class="sidebar-card">
+                    <h3><i class="fas fa-clipboard-list"></i> Booking Summary</h3>
+                    <div class="summary-item">
+                        <div class="summary-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div class="summary-content">
+                            <div class="summary-label">Location</div>
+                            <div class="summary-value" id="summaryLocation">Not selected</div>
+                        </div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-icon">
+                            <i class="fas fa-spa"></i>
+                        </div>
+                        <div class="summary-content">
+                            <div class="summary-label">Services</div>
+                            <div class="summary-value" id="summaryServices">None selected</div>
+                        </div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-icon">
+                            <i class="fas fa-calendar"></i>
+                        </div>
+                        <div class="summary-content">
+                            <div class="summary-label">Date</div>
+                            <div class="summary-value" id="summaryDate">Not selected</div>
+                        </div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="summary-content">
+                            <div class="summary-label">Time</div>
+                            <div class="summary-value" id="summaryTime">Not selected</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>
+        class ModernSalonBooking {
+            constructor() {
+                this.locationInput = document.getElementById('locationInput');
+                this.useLocationBtn = document.getElementById('useLocationBtn');
+                this.searchLocationBtn = document.getElementById('searchLocationBtn');
+                this.locationSuggestions = document.getElementById('locationSuggestions');
+                
+                // Immediately reset button states to prevent stuck loading states
+                this.resetButtonStates();
+                this.map = null;
+                this.marker = null;
+                this.selectedServices = new Set();
+                this.dateInput = document.getElementById('dateInput');
+                this.timeInput = document.getElementById('timeInput');
+                this.findSalonsBtn = document.getElementById('findSalonsBtn');
+                this.debounceTimer = null;
+                this.genderSelect = document.getElementById('genderSelect');
+                this.servicesGrid = document.getElementById('servicesGrid');
+                
+                // Summary elements
+                this.summaryLocation = document.getElementById('summaryLocation');
+                this.summaryServices = document.getElementById('summaryServices');
+                
+                // Define services by gender
+                this.services = {
+                    all: [
+                        { name: 'Haircut & Styling', icon: 'fas fa-cut' },
+                        { name: 'Hair Coloring', icon: 'fas fa-palette' },
+                        { name: 'Facial Treatment', icon: 'fas fa-face-mask' },
+                        { name: 'Manicure', icon: 'fas fa-hand-sparkles' },
+                        { name: 'Pedicure', icon: 'fas fa-foot' },
+                        { name: 'Massage', icon: 'fas fa-hand-holding-heart' },
+                        { name: 'Makeup', icon: 'fas fa-brush' },
+                        { name: 'Eyebrow Shaping', icon: 'fas fa-eye' }
+                    ],
+                    male: [
+                        { name: 'Haircut & Styling', icon: 'fas fa-cut' },
+                        { name: 'Hair Coloring', icon: 'fas fa-palette' },
+                        { name: 'Facial Treatment', icon: 'fas fa-face-mask' },
+                        { name: 'Beard Trimming', icon: 'fas fa-user-tie' },
+                        { name: 'Mustache Styling', icon: 'fas fa-user-tie' },
+                        { name: 'Massage', icon: 'fas fa-hand-holding-heart' },
+                        { name: 'Eyebrow Shaping', icon: 'fas fa-eye' },
+                        { name: 'Hair Wash & Treatment', icon: 'fas fa-shower' }
+                    ],
+                    female: [
+                        { name: 'Haircut & Styling', icon: 'fas fa-cut' },
+                        { name: 'Hair Coloring', icon: 'fas fa-palette' },
+                        { name: 'Facial Treatment', icon: 'fas fa-face-mask' },
+                        { name: 'Manicure', icon: 'fas fa-hand-sparkles' },
+                        { name: 'Pedicure', icon: 'fas fa-foot' },
+                        { name: 'Massage', icon: 'fas fa-hand-holding-heart' },
+                        { name: 'Makeup', icon: 'fas fa-brush' },
+                        { name: 'Eyebrow Shaping', icon: 'fas fa-eye' },
+                        { name: 'Hair Styling', icon: 'fas fa-magic' },
+                        { name: 'Bridal Package', icon: 'fas fa-heart' }
+                    ]
+                };
+                this.summaryDate = document.getElementById('summaryDate');
+                this.summaryTime = document.getElementById('summaryTime');
+                
+                this.init();
+            }
+
+            init() {
+                this.initMap();
+                this.setupEventListeners();
+                this.setMinDate();
+                this.setDefaultTime();
+                this.renderServices('all'); // Initialize with all services
+                this.updateSummary();
+                this.resetButtonStates(); // Reset any stuck button states
+            }
+
+            initMap() {
+                // Initialize map centered on India
+                this.map = L.map('locationMap').setView([20.5937, 78.9629], 6);
+                
+                // Add OpenStreetMap tiles
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors'
+                }).addTo(this.map);
+                
+                // Add a default marker
+                this.marker = L.marker([20.5937, 78.9629]).addTo(this.map);
+                this.marker.bindPopup('Enter an Indian location and click "Search" to see it on the map').openPopup();
+            }
+
+            setupEventListeners() {
+                // Use My Location button
+                this.useLocationBtn.addEventListener('click', () => this.getCurrentLocation());
+                
+                // Search Location button
+                this.searchLocationBtn.addEventListener('click', () => this.searchLocation());
+                
+                // Location input events - only for suggestions, not automatic geocoding
+                this.locationInput.addEventListener('input', (e) => this.handleLocationInput(e));
+                
+                // Hide suggestions when clicking outside
+                document.addEventListener('click', (e) => {
+                    if (!e.target.closest('.location-input-wrapper')) {
+                        this.hideSuggestions();
+                    }
+                });
+                
+                // Gender dropdown
+                this.genderSelect.addEventListener('change', (e) => {
+                    this.renderServices(e.target.value);
+                });
+                
+                // Date and time inputs
+                this.dateInput.addEventListener('change', () => this.updateSummary());
+                this.timeInput.addEventListener('change', () => this.updateSummary());
+                
+                // Find Salons button
+                this.findSalonsBtn.addEventListener('click', () => this.findSalons());
+            }
+
+            setMinDate() {
+                const today = new Date();
+                const tomorrow = new Date(today);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                
+                // Set minimum date to tomorrow
+                this.dateInput.min = tomorrow.toISOString().split('T')[0];
+                
+                // Set default date to tomorrow
+                this.dateInput.value = tomorrow.toISOString().split('T')[0];
+                
+                this.updateSummary();
+            }
+
+            setDefaultTime() {
+                const nextHour = new Date();
+                nextHour.setHours(nextHour.getHours() + 1, 0, 0, 0);
+                this.timeInput.value = nextHour.toTimeString().slice(0, 5);
+                this.updateSummary();
+            }
+
+            handleLocationInput(e) {
+                const query = e.target.value.trim();
+                
+                if (query.length < 3) {
+                    this.hideSuggestions();
+                    return;
+                }
+
+                // Debounce the API call
+                clearTimeout(this.debounceTimer);
+                this.debounceTimer = setTimeout(() => {
+                    this.getLocationSuggestions(query);
+                }, 300);
+            }
+
+            async getLocationSuggestions(query) {
+                try {
+                    const response = await fetch(
+                        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&addressdetails=1&limit=5&countrycodes=in`
+                    );
+                    const data = await response.json();
+                    
+                    if (data && data.length > 0) {
+                        this.showSuggestions(data);
+                    } else {
+                        this.showMockSuggestions(query);
+                    }
+                } catch (error) {
+                    console.error('Error fetching suggestions:', error);
+                    this.showMockSuggestions(query);
+                }
+            }
+
+            showMockSuggestions(query) {
+                const mockSuggestions = [
+                    {
+                        display_name: `${query}, Mumbai, Maharashtra, India`,
+                        address: { road: query, city: 'Mumbai', state: 'Maharashtra', country: 'India' }
+                    },
+                    {
+                        display_name: `${query}, Delhi, Delhi, India`,
+                        address: { road: query, city: 'Delhi', state: 'Delhi', country: 'India' }
+                    },
+                    {
+                        display_name: `${query}, Bangalore, Karnataka, India`,
+                        address: { road: query, city: 'Bangalore', state: 'Karnataka', country: 'India' }
+                    }
+                ];
+                this.showSuggestions(mockSuggestions);
+            }
+
+            showSuggestions(suggestions) {
+                this.locationSuggestions.innerHTML = '';
+                
+                suggestions.forEach(suggestion => {
+                    const item = document.createElement('div');
+                    item.className = 'suggestion-item';
+                    
+                    // Parse the display name to highlight main part
+                    const displayName = suggestion.display_name;
+                    const address = suggestion.address;
+                    
+                    // Extract main name (road, city, etc.)
+                    let mainName = '';
+                    if (address.road) {
+                        mainName = address.road;
+                    } else if (address.city) {
+                        mainName = address.city;
+                    } else if (address.town) {
+                        mainName = address.town;
+                    } else if (address.village) {
+                        mainName = address.village;
+                    } else if (address.suburb) {
+                        mainName = address.suburb;
+                    } else {
+                        mainName = displayName.split(',')[0];
+                    }
+                    
+                    // Create details part
+                    let details = '';
+                    if (address.city && address.city !== mainName) {
+                        details = address.city;
+                    } else if (address.town && address.town !== mainName) {
+                        details = address.town;
+                    } else if (address.village && address.village !== mainName) {
+                        details = address.village;
+                    }
+                    
+                    if (address.state) {
+                        details += details ? `, ${address.state}` : address.state;
+                    }
+                    if (address.country) {
+                        details += details ? `, ${address.country}` : address.country;
+                    }
+                    
+                    item.innerHTML = `
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div class="suggestion-text">
+                            <div class="suggestion-main">${mainName}</div>
+                            <div class="suggestion-details">${details}</div>
+                        </div>
+                    `;
+                    
+                    item.addEventListener('click', () => {
+                        this.locationInput.value = displayName;
+                        this.hideSuggestions();
+                        // Don't automatically geocode - user must click search button
+                    });
+                    
+                    this.locationSuggestions.appendChild(item);
+                });
+                
+                this.locationSuggestions.style.display = 'block';
+            }
+
+            hideSuggestions() {
+                this.locationSuggestions.style.display = 'none';
+            }
+
+            async getCurrentLocation() {
+                this.useLocationBtn.disabled = true;
+                this.useLocationBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Detecting...</span>';
+
+                if (!navigator.geolocation) {
+                    alert('Geolocation is not supported by this browser.');
+                    this.resetLocationBtn();
+                    return;
+                }
+
+                navigator.geolocation.getCurrentPosition(
+                    async (position) => {
+                        try {
+                            const { latitude, longitude } = position.coords;
+                            const address = await this.reverseGeocode(latitude, longitude);
+                            this.locationInput.value = address;
+                            this.updateMap(latitude, longitude, address);
+                            this.updateSummary();
+                        } catch (error) {
+                            alert('Could not get your address. Please enter manually.');
+                        }
+                        this.resetLocationBtn();
+                    },
+                    (error) => {
+                        let message = 'Could not get your location. ';
+                        switch (error.code) {
+                            case error.PERMISSION_DENIED:
+                                message += 'Please allow location access or enter manually.';
+                                break;
+                            case error.POSITION_UNAVAILABLE:
+                                message += 'Location information unavailable.';
+                                break;
+                            case error.TIMEOUT:
+                                message += 'Location request timed out.';
+                                break;
+                            default:
+                                message += 'An unknown error occurred.';
+                                break;
+                        }
+                        alert(message);
+                        this.resetLocationBtn();
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 300000
+                    }
+                );
+            }
+
+            async reverseGeocode(lat, lon) {
+                const response = await fetch(
+                    `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&addressdetails=1`
+                );
+                const data = await response.json();
+                
+                if (data && data.display_name) {
+                    return data.display_name;
+                }
+                
+                throw new Error('Could not get address');
+            }
+
+            async geocodeLocation() {
+                const query = this.locationInput.value.trim();
+                
+                if (!query || query.length < 3) {
+                    return;
+                }
+                
+                try {
+                    const response = await fetch(
+                        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1&addressdetails=1&countrycodes=in`
+                    );
+                    const data = await response.json();
+                    
+                    if (data && data.length > 0) {
+                        const result = data[0];
+                        const lat = parseFloat(result.lat);
+                        const lng = parseFloat(result.lon);
+                        const address = result.display_name;
+                        
+                        this.updateMap(lat, lng, address);
+                    }
+                } catch (error) {
+                    console.error('Geocoding error:', error);
+                }
+            }
+
+            async searchLocation() {
+                const query = this.locationInput.value.trim();
+                
+                if (!query || query.length < 3) {
+                    alert('Please enter a location to search');
+                    return;
+                }
+                
+                // Show loading state
+                this.searchLocationBtn.disabled = true;
+                this.searchLocationBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Searching...</span>';
+                
+                try {
+                    const response = await fetch(
+                        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1&addressdetails=1&countrycodes=in`
+                    );
+                    const data = await response.json();
+                    
+                    if (data && data.length > 0) {
+                        const result = data[0];
+                        const lat = parseFloat(result.lat);
+                        const lng = parseFloat(result.lon);
+                        const address = result.display_name;
+                        
+                        this.updateMap(lat, lng, address);
+                        this.locationInput.value = address;
+                        this.updateSummary();
+                    } else {
+                        alert('Location not found. Please try a different search term.');
+                    }
+                } catch (error) {
+                    console.error('Search error:', error);
+                    alert('Error searching location. Please try again.');
+                }
+                
+                // Reset button state
+                this.searchLocationBtn.disabled = false;
+                this.searchLocationBtn.innerHTML = '<i class="fas fa-search"></i><span>Search</span>';
+            }
+
+            updateMap(lat, lng, address) {
+                this.map.setView([lat, lng], 13);
+                
+                if (this.marker) {
+                    this.map.removeLayer(this.marker);
+                }
+                
+                const customIcon = L.divIcon({
+                    className: 'custom-marker',
+                    html: '<i class="fas fa-map-marker-alt" style="color: #f28ab2; font-size: 24px;"></i>',
+                    iconSize: [24, 24],
+                    iconAnchor: [12, 24]
+                });
+                
+                this.marker = L.marker([lat, lng], { icon: customIcon }).addTo(this.map);
+                this.marker.bindPopup(`<strong>Selected Location:</strong><br>${address}`).openPopup();
+            }
+
+            resetLocationBtn() {
+                this.useLocationBtn.disabled = false;
+                this.useLocationBtn.innerHTML = '<i class="fas fa-crosshairs"></i><span>Use My Location</span>';
+            }
+
+            resetButtonStates() {
+                // Reset search button
+                this.searchLocationBtn.disabled = false;
+                this.searchLocationBtn.innerHTML = '<i class="fas fa-search"></i><span>Search</span>';
+                
+                // Reset location button
+                this.resetLocationBtn();
+                
+                // Reset find salons button
+                if (this.findSalonsBtn) {
+                    this.findSalonsBtn.disabled = false;
+                    this.findSalonsBtn.innerHTML = '<i class="fas fa-search"></i><span>Find Salons</span>';
+                }
+            }
+
+            renderServices(gender) {
+                // Clear current services
+                this.servicesGrid.innerHTML = '';
+                
+                // Get services for selected gender
+                const services = this.services[gender] || this.services.all;
+                
+                // Render services
+                services.forEach(service => {
+                    const serviceBtn = document.createElement('div');
+                    serviceBtn.className = 'service-btn';
+                    serviceBtn.dataset.service = service.name;
+                    serviceBtn.innerHTML = `
+                        <i class="${service.icon}"></i>
+                        <span>${service.name}</span>
+                    `;
+                    
+                    // Add click event listener
+                    serviceBtn.addEventListener('click', () => this.toggleService(serviceBtn));
+                    
+                    // Check if this service was previously selected
+                    if (this.selectedServices.has(service.name)) {
+                        serviceBtn.classList.add('selected');
+                    }
+                    
+                    this.servicesGrid.appendChild(serviceBtn);
+                });
+            }
+
+            toggleService(btn) {
+                const service = btn.dataset.service;
+                if (this.selectedServices.has(service)) {
+                    this.selectedServices.delete(service);
+                    btn.classList.remove('selected');
+                } else {
+                    this.selectedServices.add(service);
+                    btn.classList.add('selected');
+                }
+                this.updateSummary();
+            }
+
+            updateSummary() {
+                // Update location summary
+                const location = this.locationInput.value.trim();
+                this.summaryLocation.textContent = location || 'Not selected';
+                this.summaryLocation.className = location ? 'summary-value' : 'summary-value empty';
+
+                // Update services summary
+                if (this.selectedServices.size > 0) {
+                    const servicesList = Array.from(this.selectedServices).join(', ');
+                    this.summaryServices.textContent = servicesList;
+                    this.summaryServices.className = 'summary-value';
+                } else {
+                    this.summaryServices.textContent = 'None selected';
+                    this.summaryServices.className = 'summary-value empty';
+                }
+
+                // Update date summary
+                const date = this.dateInput.value;
+                if (date) {
+                    const formattedDate = new Date(date).toLocaleDateString('en-US', {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                    });
+                    this.summaryDate.textContent = formattedDate;
+                    this.summaryDate.className = 'summary-value';
+                } else {
+                    this.summaryDate.textContent = 'Not selected';
+                    this.summaryDate.className = 'summary-value empty';
+                }
+
+                // Update time summary
+                const time = this.timeInput.value;
+                if (time) {
+                    const formattedTime = new Date(`2000-01-01T${time}`).toLocaleTimeString('en-US', {
+                        hour: 'numeric',
+                        minute: '2-digit',
+                        hour12: true
+                    });
+                    this.summaryTime.textContent = formattedTime;
+                    this.summaryTime.className = 'summary-value';
+                } else {
+                    this.summaryTime.textContent = 'Not selected';
+                    this.summaryTime.className = 'summary-value empty';
+                }
+            }
+
+            async findSalons() {
+                const location = this.locationInput.value.trim();
+                const date = this.dateInput.value;
+                const time = this.timeInput.value;
+                
+                // Validation
+                if (!location) {
+                    alert('Please enter your location');
+                    return;
+                }
+                
+                if (this.selectedServices.size === 0) {
+                    alert('Please select at least one service');
+                    return;
+                }
+                
+                if (!date) {
+                    alert('Please select a date');
+                    return;
+                }
+                
+                if (!time) {
+                    alert('Please select a time');
+                    return;
+                }
+                
+                // Show loading state
+                this.findSalonsBtn.disabled = true;
+                this.findSalonsBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Searching...</span>';
+
+                try {
+                    let lat = null, lng = null, salons = null;
+                    // Try geocoding to lat/lng first
+                    try {
+                        const geocodeResp = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(location)}&limit=1&addressdetails=1`);
+                        if (geocodeResp.ok) {
+                            const geocodeData = await geocodeResp.json();
+                            if (geocodeData && geocodeData.length > 0) {
+                                lat = parseFloat(geocodeData[0].lat);
+                                lng = parseFloat(geocodeData[0].lon);
+                            }
+                        }
+                    } catch (e) {
+                        console.warn('Geocode failed, falling back to text search', e);
+                    }
+
+                    let searchUrl = '';
+                    if (lat != null && lng != null && !Number.isNaN(lat) && !Number.isNaN(lng)) {
+                        searchUrl = `/api/search-salons?lat=${lat}&lng=${lng}&radiusKm=10`;
+                    } else {
+                        searchUrl = `/api/search-salons?q=${encodeURIComponent(location)}`;
+                    }
+
+                    // Persist selections for later pages
+                    try {
+                        sessionStorage.setItem('booking_selected_services', JSON.stringify(selectedSvcs));
+                        sessionStorage.setItem('booking_selected_date', date || '');
+                        sessionStorage.setItem('booking_selected_time', time || '');
+                    } catch (e) { /* ignore */ }
+
+                    // Append user selections so results and details can prefill
+                    const selectedSvcs = Array.from(this.selectedServices);
+                    if (selectedSvcs.length) {
+                        searchUrl += `&services=${encodeURIComponent(selectedSvcs.join(','))}`;
+                    }
+                    if (date) searchUrl += `&date=${encodeURIComponent(date)}`;
+                    if (time) searchUrl += `&time=${encodeURIComponent(time)}`;
+
+                    // Reset button state before redirecting
+                    this.findSalonsBtn.disabled = false;
+                    this.findSalonsBtn.innerHTML = '<i class="fas fa-search"></i><span>Find Salons</span>';
+                    
+                    // Open results in same page with same parameters
+                    window.location.href = searchUrl.replace('/api/search-salons','/salons-results');
+                    return;
+                } catch (err) {
+                    console.error('Search error:', err);
+                    alert('Error searching salons. Please try again.');
+                }
+
+                // Reset button state
+                this.findSalonsBtn.disabled = false;
+                this.findSalonsBtn.innerHTML = '<i class="fas fa-search"></i><span>Find Salons</span>';
+            }
+
+            renderResults(salons, ctx) {
+                // Create or reuse results container
+                let results = document.getElementById('searchResults');
+                if (!results) {
+                    results = document.createElement('div');
+                    results.id = 'searchResults';
+                    results.className = 'sidebar-card';
+                    const container = document.querySelector('.booking-content');
+                    container.appendChild(results);
+                }
+                if (!Array.isArray(salons) || salons.length === 0) {
+                    results.innerHTML = '<h3><i class="fas fa-store-slash"></i> No salons found in this area</h3><p>Try a different location or increase your search radius.</p>';
+                    return;
+                }
+                results.innerHTML = `<h3><i class="fas fa-store"></i> Salons near you</h3>` + salons.map(s => `
+                    <div class="summary-item">
+                        <div class="summary-icon"><i class="fas fa-store"></i></div>
+                        <div class="summary-content">
+                            <div class="summary-label">${s.type.charAt(0).toUpperCase()+s.type.slice(1)} Salon</div>
+                            <div class="summary-value">${s.name}</div>
+                            <div class="summary-details">${s.address} · ${s.phone || ''}</div>
+                            <button class="find-salons-btn" data-salon='${JSON.stringify({id:s._id||s.id,name:s.name,services:s.services})}'>Book Appointment</button>
+                        </div>
+                    </div>
+                `).join('');
+
+                results.querySelectorAll('button.find-salons-btn').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const salon = JSON.parse(btn.dataset.salon);
+                        const chosenServices = Array.from(this.selectedServices);
+                        if (chosenServices.length === 0) { alert('Select at least one service'); return; }
+                        if (!this.dateInput.value || !this.timeInput.value) { alert('Select date and time'); return; }
+                        try {
+                            const resp = await fetch('/api/appointments', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    salonId: salon.id,
+                                    services: chosenServices,
+                                    date: this.dateInput.value,
+                                    time: this.timeInput.value
+                                })
+                            });
+                            if (!resp.ok) throw new Error('Failed to create appointment');
+                            alert('Appointment created! Status: pending. Await owner approval.');
+                        } catch (e) {
+                            alert('Could not create appointment');
+                        }
+                    });
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new ModernSalonBooking();
+        });
+
+        // Immediate button state reset - runs as soon as script loads
+        function resetAllButtons() {
+            const searchBtn = document.getElementById('searchLocationBtn');
+            const locationBtn = document.getElementById('useLocationBtn');
+            const findSalonsBtn = document.getElementById('findSalonsBtn');
+            
+            if (searchBtn) {
+                searchBtn.disabled = false;
+                searchBtn.innerHTML = '<i class="fas fa-search"></i><span>Search</span>';
+            }
+            
+            if (locationBtn) {
+                locationBtn.disabled = false;
+                locationBtn.innerHTML = '<i class="fas fa-crosshairs"></i><span>Use My Location</span>';
+            }
+            
+            if (findSalonsBtn) {
+                findSalonsBtn.disabled = false;
+                findSalonsBtn.innerHTML = '<i class="fas fa-search"></i><span>Find Salons</span>';
+            }
+        }
+
+        // Reset buttons immediately
+        resetAllButtons();
+
+        // Additional safety checks
+        document.addEventListener('DOMContentLoaded', () => {
+            resetAllButtons();
+            new ModernSalonBooking();
+        });
+
+        window.addEventListener('load', () => {
+            resetAllButtons();
+        });
+
+        // Reset buttons when page becomes visible (back button navigation)
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                resetAllButtons();
+            }
+        });
+
+        // Final safety net - reset buttons after a short delay
+        setTimeout(() => {
+            resetAllButtons();
+        }, 100);
+    </script>
+</body>
+</html>

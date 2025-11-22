@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= salon.name %> - Salon Details</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/home.css">
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .salon-header {
+            text-align: center;
+            padding: 60px 0 40px;
+        }
+
+        .salon-header h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f28ab2, #ff6f91);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+        }
+
+        .salon-header p {
+            font-size: 1.2rem;
+            color: #666;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Back Button */
+        .back-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: linear-gradient(135deg, #f28ab2, #ff6f91);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(242, 138, 178, 0.4);
+        }
+
+        /* Salon Details Card */
+        .salon-details-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            margin-bottom: 30px;
+        }
+
+        .salon-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .salon-basic-info h2 {
+            font-size: 2.5rem;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .salon-basic-info h2 i {
+            color: #f28ab2;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .info-item i {
+            color: #f28ab2;
+            width: 20px;
+        }
+
+        .salon-type {
+            display: inline-block;
+            background: linear-gradient(135deg, #f28ab2, #ff6f91);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-top: 10px;
+        }
+
+        /* Photo Gallery */
+        .photo-gallery {
+            margin-top: 30px;
+        }
+
+        .photo-gallery h3 {
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .photo-gallery h3 i {
+            color: #f28ab2;
+        }
+
+        .photos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .photo-item {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .photo-item:hover {
+            transform: scale(1.05);
+        }
+
+        .photo-item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .no-photos {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .no-photos i {
+            font-size: 3rem;
+            color: #ddd;
+            margin-bottom: 15px;
+        }
+
+        /* Services */
+        .services-section {
+            margin-top: 30px;
+        }
+
+        .services-section h3 {
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .services-section h3 i {
+            color: #f28ab2;
+        }
+
+        .services-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .service-chip {
+            background: linear-gradient(135deg, #f28ab2, #ff6f91);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* Book Appointment Button */
+        .book-appointment-section {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .book-appointment-btn {
+            background: linear-gradient(135deg, #f28ab2, #ff6f91);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .book-appointment-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(242, 138, 178, 0.4);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .salon-header h1 {
+                font-size: 2.5rem;
+            }
+
+            .salon-info {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .salon-basic-info h2 {
+                font-size: 2rem;
+            }
+
+            .back-button {
+                position: relative;
+                top: auto;
+                left: auto;
+                margin-bottom: 20px;
+            }
+
+            .photos-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+
+            .photo-item img {
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Back Button -->
+        <a href="javascript:history.back()" class="back-button">
+            <i class="fas fa-arrow-left"></i>
+            Back to Results
+        </a>
+
+        <!-- Hero Banner -->
+        <% const heroImg = (salon.images && salon.images.length ? salon.images[0] : '/images/1.png'); %>
+        <div style="position:relative; height:320px; border-radius:20px; overflow:hidden; box-shadow:0 12px 30px rgba(0,0,0,.12); margin:18px 0 26px; background:#f3f4f6;">
+            <img src="<%= heroImg %>" alt="<%= salon.name %>" style="width:100%; height:100%; object-fit:cover; display:block;">
+            <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.25) 0%, rgba(0,0,0,.55) 80%);"></div>
+            <div style="position:absolute; left:24px; right:24px; bottom:20px; color:#fff; display:flex; align-items:flex-end; justify-content:space-between; gap:16px;">
+                <div>
+                    <div style="display:inline-block; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.3); padding:6px 10px; border-radius:999px; font-size:.85rem; margin-bottom:6px;">
+                        <i class="fas fa-<%= salon.type === 'men' ? 'mars' : salon.type === 'women' ? 'venus' : 'venus-mars' %>"></i>
+                        <%= salon.type.charAt(0).toUpperCase() + salon.type.slice(1) %> Salon
+                    </div>
+                    <h1 style="font-size:2.2rem; font-weight:700; margin:0 0 6px; text-shadow:0 2px 8px rgba(0,0,0,.35);"><%= salon.name %></h1>
+                    <% const heroRating = Math.random()*1.2 + 3.8; const heroFull = Math.floor(heroRating); const heroHalf = (heroRating-heroFull) >= .5; %>
+                    <div style="display:flex; align-items:center; gap:10px; color:#e5e7eb;">
+                        <span style="color:#fbbf24; letter-spacing:2px; text-shadow:0 2px 6px rgba(0,0,0,.25);">
+                            <% for (var i=0;i<heroFull && i<5;i++){ %><i class="fas fa-star"></i><% } %>
+                            <% if (heroHalf && heroFull < 5) { %><i class="fas fa-star-half-alt"></i><% } %>
+                            <% for (var j=(heroHalf?heroFull+1:heroFull); j<5; j++){ %><i class="far fa-star"></i><% } %>
+                        </span>
+                        <span><%= heroRating.toFixed(1) %> • Open today <%= (salon.hours || '').split('-')[1] || '' %></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1.55fr .95fr; gap:26px; align-items:start;">
+            <div class="salon-details-card">
+                <div class="salon-info">
+                <!-- Basic Information -->
+                <div class="salon-basic-info">
+                    <h2><i class="fas fa-store"></i> <%= salon.name %></h2>
+                    
+                    <div class="info-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span><%= salon.address %></span>
+                    </div>
+                    
+                    <div class="info-item">
+                        <i class="fas fa-phone"></i>
+                        <span><%= salon.phone %></span>
+                    </div>
+                    
+                    <div class="info-item">
+                        <i class="fas fa-envelope"></i>
+                        <span><%= salon.email %></span>
+                    </div>
+                    
+                    <div class="info-item">
+                        <i class="fas fa-clock"></i>
+                        <span><%= salon.hours %></span>
+                    </div>
+                    
+                    <span class="salon-type">
+                        <i class="fas fa-<%= salon.type === 'men' ? 'mars' : salon.type === 'women' ? 'venus' : 'venus-mars' %>"></i>
+                        <%= salon.type.charAt(0).toUpperCase() + salon.type.slice(1) %> Salon
+                    </span>
+                </div>
+
+                <!-- Services -->
+                <div class="services-section">
+                    <h3><i class="fas fa-spa"></i> Services Offered</h3>
+                    <div class="services-grid">
+                        <% if (salon.services && salon.services.length > 0) { %>
+                            <% salon.services.forEach(function(service) { %>
+                                <span class="service-chip"><%= service %></span>
+                            <% }) %>
+                        <% } else { %>
+                            <p style="color: #666; font-style: italic;">No services listed</p>
+                        <% } %>
+                    </div>
+                </div>
+                </div>
+
+                <!-- Photo Gallery -->
+                <div class="photo-gallery">
+                <h3><i class="fas fa-images"></i> Salon Photos</h3>
+                <% if (salon.images && salon.images.length > 0) { %>
+                    <div class="photos-grid">
+                        <% salon.images.forEach(function(image) { %>
+                            <div class="photo-item">
+                                <img src="<%= image %>" alt="Salon Photo" loading="lazy">
+                            </div>
+                        <% }) %>
+                    </div>
+                <% } else { %>
+                    <div class="no-photos">
+                        <i class="fas fa-image"></i>
+                        <p>No photos available for this salon</p>
+                    </div>
+                <% } %>
+                </div>
+            </div>
+
+            <!-- Sidebar Booking Card -->
+            <div style="position:sticky; top:18px;">
+                <div style="background:#fff; border-radius:16px; padding:18px; box-shadow:0 10px 26px rgba(0,0,0,.08); border:1px solid #eef2f7;">
+                    <h3 style="margin:0 0 10px; font-size:1.15rem;"><i class="fas fa-calendar-check" style="color:#f28ab2"></i> Book an Appointment</h3>
+                    <p style="color:#6b7280; margin:6px 0 0;">Send a request with your preferred date and services.</p>
+                    <div style="display:flex; gap:10px; margin-top:12px;">
+                        <button type="button" id="openRequestModal" style="background:linear-gradient(135deg, #f28ab2, #ff6f91); color:#fff; border:none; padding:12px 16px; border-radius:12px; cursor:pointer; box-shadow:0 8px 20px rgba(255,111,145,.25); display:inline-flex; align-items:center; gap:8px;"><i class="fas fa-calendar-plus"></i> Request</button>
+                        <a style="background:#fff; color:#111827; border:1px solid #e5e7eb; padding:12px 16px; border-radius:12px; text-decoration:none; display:inline-flex; align-items:center; gap:8px;" href="tel:<%= (salon.phone || '').replace(/[^\d+]/g,'') %>"><i class="fas fa-phone"></i> Call</a>
+                    </div>
+                    <div style="margin-top:14px; color:#6b7280; font-size:.95rem;">
+                        <div><i class="fas fa-clock" style="color:#f28ab2"></i> <%= salon.hours %></div>
+                        <div style="margin-top:6px;"><i class="fas fa-map-marker-alt" style="color:#f28ab2"></i> <%= salon.address %></div>
+                        <div style="margin-top:6px;"><i class="fas fa-envelope" style="color:#f28ab2"></i> <%= salon.email %></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Appointment Request Modal -->
+            <div id="requestModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:1000; align-items:center; justify-content:center;">
+        <div style="background:#fff; border-radius:16px; width:95%; max-width:560px; padding:24px; box-shadow:0 20px 60px rgba(0,0,0,0.2); position:relative;">
+            <button id="closeRequestModal" aria-label="Close" style="position:absolute; top:12px; right:12px; background:transparent; border:none; font-size:20px; cursor:pointer; color:#999">&times;</button>
+            <h2 style="margin:0 0 16px; display:flex; align-items:center; gap:10px;"><i class="fas fa-calendar-plus" style="color:#f28ab2"></i> Request Appointment</h2>
+            <p style="margin:0 0 16px; color:#666;">Select your preferred services and time. Your request will be sent to the salon for approval.</p>
+
+            <form id="appointmentForm" style="display:flex; flex-direction:column; gap:14px;">
+                <input type="hidden" name="salonId" value="<%= salon._id %>">
+
+                <div>
+                    <label style="display:block; font-weight:600; margin-bottom:6px;">Services</label>
+                    <% const prefillServices = (typeof prefill !== 'undefined' && prefill && prefill.services) ? String(prefill.services).split(',').map(s=>s.trim()).filter(Boolean) : []; %>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                        <% (salon.services || []).forEach(function(service){ %>
+                            <% const checked = prefillServices.includes(service); %>
+                            <label style="display:flex; align-items:center; gap:8px; background:#fafbff; border:1px solid #f0f0f4; padding:8px 12px; border-radius:12px; cursor:pointer;">
+                                <input type="checkbox" name="services" value="<%= service %>" style="transform:scale(1.2)" <%= checked ? 'checked' : '' %>>
+                                <span><%= service %></span>
+                            </label>
+                        <% }) %>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:12px;">
+                    <div style="flex:1;">
+                        <label style="display:block; font-weight:600; margin-bottom:6px;">Date</label>
+                        <input type="date" name="date" value="<%= (typeof prefill !== 'undefined' && prefill && prefill.date) ? prefill.date : '' %>" min="<%= new Date().toISOString().split('T')[0] %>" style="width:100%; padding:10px 12px; border:1px solid #e9ecef; border-radius:10px;">
+                    </div>
+                    <div style="flex:1;">
+                        <label style="display:block; font-weight:600; margin-bottom:6px;">Time</label>
+                        <input type="time" name="time" value="<%= (typeof prefill !== 'undefined' && prefill && prefill.time) ? prefill.time : '' %>" style="width:100%; padding:10px 12px; border:1px solid #e9ecef; border-radius:10px;">
+                    </div>
+                </div>
+
+                <div id="requestError" style="display:none; color:#b00020; background:#ffe6ea; border:1px solid #ffd6da; padding:10px 12px; border-radius:10px;"></div>
+                <div id="requestSuccess" style="display:none; color:#0b7a33; background:#e6ffed; border:1px solid #c8f7d8; padding:10px 12px; border-radius:10px;"></div>
+
+                <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:6px;">
+                    <button type="button" id="cancelRequest" style="background:#f0f0f4; border:none; padding:10px 16px; border-radius:10px; cursor:pointer;">Cancel</button>
+                    <button type="submit" id="submitRequest" style="background:linear-gradient(135deg, #f28ab2, #ff6f91); color:#fff; border:none; padding:10px 18px; border-radius:10px; cursor:pointer;">Send Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Add smooth scrolling for better UX
+        document.addEventListener('DOMContentLoaded', function() {
+            // Modal controls
+            const modal = document.getElementById('requestModal');
+            const openBtn = document.getElementById('openRequestModal');
+            const closeBtn = document.getElementById('closeRequestModal');
+            const cancelBtn = document.getElementById('cancelRequest');
+            const form = document.getElementById('appointmentForm');
+            const errorBox = document.getElementById('requestError');
+            const successBox = document.getElementById('requestSuccess');
+            const submitBtn = document.getElementById('submitRequest');
+
+            function openModal(){ modal.style.display = 'flex'; }
+            function closeModal(){ modal.style.display = 'none'; errorBox.style.display='none'; successBox.style.display='none'; }
+
+            if (openBtn) openBtn.addEventListener('click', openModal);
+            if (closeBtn) closeBtn.addEventListener('click', closeModal);
+            if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+            if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+            // Prefill from prefill object, URL, or sessionStorage
+            try {
+                const url = new URL(window.location.href);
+                const urlServices = url.searchParams.get('services');
+                const urlDate = url.searchParams.get('date');
+                const urlTime = url.searchParams.get('time');
+                const ssServices = JSON.parse(sessionStorage.getItem('booking_selected_services') || '[]');
+                const ssDate = sessionStorage.getItem('booking_selected_date') || '';
+                const ssTime = sessionStorage.getItem('booking_selected_time') || '';
+
+                const chosenServices = (urlServices ? urlServices.split(',') : (Array.isArray(ssServices) ? ssServices : []));
+                const datePref = urlDate || ssDate || '';
+                const timePref = urlTime || ssTime || '';
+
+                if (chosenServices.length) {
+                    document.querySelectorAll('input[name="services"][type="checkbox"]').forEach(cb => {
+                        if (chosenServices.includes(cb.value)) cb.checked = true;
+                    });
+                }
+                if (datePref) {
+                    const dateInput = form.querySelector('input[name="date"]');
+                    if (dateInput && !dateInput.value) dateInput.value = datePref;
+                }
+                if (timePref) {
+                    const timeInput = form.querySelector('input[name="time"]');
+                    if (timeInput && !timeInput.value) timeInput.value = timePref;
+                }
+            } catch (e) { /* ignore */ }
+
+            if (form) form.addEventListener('submit', async function(e){
+                e.preventDefault();
+                errorBox.style.display='none';
+                successBox.style.display='none';
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Sending...';
+
+                try{
+                    // Build payload
+                    const salonId = form.querySelector('input[name="salonId"]').value;
+                    const selectedServices = Array.from(form.querySelectorAll('input[name="services"]:checked')).map(i=>i.value);
+                    const date = form.querySelector('input[name="date"]').value;
+                    const time = form.querySelector('input[name="time"]').value;
+
+                    if (!selectedServices.length || !date || !time) {
+                        throw new Error('Please select at least one service, a date, and a time.');
+                    }
+
+                    const res = await fetch('/api/appointments', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ salonId, services: selectedServices, date, time })
+                    });
+
+                    if (res.status === 401) {
+                        window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname + window.location.search);
+                        return;
+                    }
+
+                    if (!res.ok) {
+                        const data = await res.json().catch(()=>({ error:'Request failed' }));
+                        throw new Error(data.error || 'Could not send request');
+                    }
+
+                    successBox.textContent = 'Request sent to the salon. You will be notified when it is approved.';
+                    successBox.style.display = 'block';
+                    submitBtn.textContent = 'Sent';
+
+                    // Optional: close after short delay
+                    setTimeout(closeModal, 1200);
+                }catch(err){
+                    errorBox.textContent = err.message || 'Something went wrong';
+                    errorBox.style.display = 'block';
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Send Request';
+                }
+            });
+            // Add click effect to photos
+            const photoItems = document.querySelectorAll('.photo-item');
+            photoItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const img = this.querySelector('img');
+                    if (img) {
+                        // Create modal for full-size image view
+                        const modal = document.createElement('div');
+                        modal.style.cssText = `
+                            position: fixed;
+                            top: 0;
+                            left: 0;
+                            width: 100%;
+                            height: 100%;
+                            background: rgba(0,0,0,0.8);
+                            display: flex;
+                            justify-content: center;
+                            align-items: center;
+                            z-index: 1000;
+                            cursor: pointer;
+                        `;
+                        
+                        const modalImg = document.createElement('img');
+                        modalImg.src = img.src;
+                        modalImg.style.cssText = `
+                            max-width: 90%;
+                            max-height: 90%;
+                            object-fit: contain;
+                            border-radius: 10px;
+                        `;
+                        
+                        modal.appendChild(modalImg);
+                        document.body.appendChild(modal);
+                        
+                        modal.addEventListener('click', function() {
+                            document.body.removeChild(modal);
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

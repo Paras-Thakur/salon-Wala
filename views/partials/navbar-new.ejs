@@ -1,0 +1,60 @@
+<!-- New Modern Navbar (single-row) -->
+<nav class="nav2">
+    <div class="nav2-inner">
+        <!-- Left: Logo -->
+        <div class="nav2-logo">
+            <% if (session && session.userId) { %>
+                <div aria-label="User menu" onclick="toggleUserDropdown()" style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                    <img src="/images/logo.jpeg" alt="Salon Wala Logo" class="nav2-logo-img">
+                    <span class="nav2-brand">Salon Wala</span>
+                </div>
+            <% } else { %>
+                <a href="/" aria-label="Salon Wala Home" class="nav2-logo-link">
+                    <img src="/images/logo.jpeg" alt="Salon Wala Logo" class="nav2-logo-img">
+                    <span class="nav2-brand">Salon Wala</span>
+                </a>
+            <% } %>
+        </div>
+
+        <!-- Center: Menu -->
+        <ul class="nav2-menu" role="menubar">
+            <li class="nav2-item"><a href="/" class="nav2-link">Home</a></li>
+            <li class="nav2-item"><a href="/salon-booking" class="nav2-link">Find Salons</a></li>
+            <li class="nav2-item"><a href="#" id="nav-near-me" class="nav2-link">Salons Near Me</a></li>
+            <li class="nav2-item nav2-optional"><a href="/services" class="nav2-link">Pricing</a></li>
+            <li class="nav2-item nav2-optional"><a href="/contact" class="nav2-link">Help</a></li>
+            <% if (session && session.userRole === 'owner') { %>
+                <li class="nav2-item nav2-optional"><a href="/owner-dashboard" class="nav2-link">Owner Dashboard</a></li>
+            <% } else { %>
+                <li class="nav2-item nav2-optional"><a href="/signup?role=owner" class="nav2-link">Become an Owner</a></li>
+            <% } %>
+        </ul>
+
+        <!-- Right: Actions / User -->
+        <div class="nav2-actions">
+            <% if (session && session.userId) { %>
+                <a href="/salon-booking" class="nav2-btn nav2-btn-primary"><i class="fas fa-calendar-plus"></i><span>Book</span></a>
+                <a href="/my-appointments" class="nav2-btn nav2-btn-outline"><i class="fas fa-calendar-check"></i><span>My (<%= appointmentCount %>)</span></a>
+                <div class="nav2-user">
+                    <span class="nav2-welcome" onclick="toggleUserDropdown()">Hi, <%= session.userName %></span>
+                    <div class="user-menu">
+                        <div class="user-icon" onclick="toggleUserDropdown()"><i class="fas fa-user"></i></div>
+                        <div class="user-dropdown" id="userDropdown">
+                            <div class="user-info">
+                                <span class="user-name"><%= session.userName %></span>
+                                <span class="user-email"><%= session.userEmail %></span>
+                            </div>
+                            <div class="dropdown-divider"></div>
+                            <a href="/my-appointments" class="dropdown-item"><i class="fas fa-calendar"></i> My Appointments (<%= appointmentCount %>)</a>
+                            <a href="/profile" class="dropdown-item"><i class="fas fa-user-edit"></i> Change Password</a>
+                            <a href="/logout" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            <% } else { %>
+                <a href="/login" class="nav2-btn nav2-btn-outline">Login</a>
+                <a href="/signup" class="nav2-btn nav2-btn-primary">Sign Up</a>
+            <% } %>
+        </div>
+    </div>
+</nav>

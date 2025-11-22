@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salon Owner Dashboard - Salon Wala</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="/css/home.css">
+</head>
+<body class="owner-dashboard-page">
+    <!-- Navbar -->
+    <%- include('partials/navbar', { session: session }) %>
+
+    <!-- Enhanced Owner Dashboard -->
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="dashboard-sidebar">
+            <div class="sidebar-header">
+                <div class="owner-avatar">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <div class="owner-info">
+                    <h3><%= session.userName %></h3>
+                    <span>Salon Owner</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul class="nav-list">
+                    <li class="nav-item active" data-section="dashboard">
+                        <a href="#" onclick="showSection('dashboard')">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-section="appointments">
+                        <a href="#" onclick="showSection('appointments')">
+                            <i class="fas fa-calendar-check"></i>
+                            <span>Manage Appointments</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-section="register-salon">
+                        <a href="#" onclick="showSection('register-salon')">
+                            <i class="fas fa-store"></i>
+                            <span>Register Salon</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-section="manage-salons">
+                        <a href="#" onclick="showSection('manage-salons')">
+                            <i class="fas fa-list"></i>
+                            <span>Manage Salons</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="sidebar-actions">
+                    <a class="sidebar-action" href="/profile">
+                        <i class="fas fa-key"></i>
+                        <span>Change Password</span>
+                    </a>
+                    <a class="sidebar-action logout" href="/logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="dashboard-main">
+            <!-- Dashboard Overview Section -->
+            <section id="dashboard" class="dashboard-section active">
+                <div class="section-header">
+                    <h1>Dashboard Overview</h1>
+                    <p>Welcome back! Here's what's happening with your salons today.</p>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon total">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Total Appointments</h3>
+                            <span class="stat-number" id="totalAppointments">0</span>
+                            <span class="stat-change positive">+12% from yesterday</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon approved">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Approved</h3>
+                            <span class="stat-number" id="approvedAppointments">0</span>
+                            <span class="stat-change positive">+8% from yesterday</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon pending">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Pending</h3>
+                            <span class="stat-number" id="pendingAppointments">0</span>
+                            <span class="stat-change neutral">No change</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon cancelled">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Cancelled</h3>
+                            <span class="stat-number" id="cancelledAppointments">0</span>
+                            <span class="stat-change negative">+2% from yesterday</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="recent-activity">
+                    <h2>Recent Activity</h2>
+                    <div class="activity-list" id="activityList">
+                        <!-- Dynamic activity items will be loaded here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Manage Appointments Section -->
+            <section id="appointments" class="dashboard-section">
+                <div class="section-header">
+                    <h1>Manage Appointments</h1>
+                    <p>Review and manage all salon appointments</p>
+                    <div class="section-actions">
+                        <select id="appointmentFilter" onchange="filterAppointments()">
+                            <option value="all">All Appointments</option>
+                            <option value="pending">Pending</option>
+                            <option value="approved">Approved</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                        <button class="add-appointment-btn" onclick="showAddAppointmentModal()">
+                            <i class="fas fa-plus"></i>
+                            Add Appointment
+                        </button>
+                    </div>
+                </div>
+
+                <div class="appointments-table-container">
+                    <table class="appointments-table">
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Service</th>
+                                <th>Salon</th>
+                                <th>Date & Time</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appointmentsTableBody">
+                            <!-- Dynamic appointments will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Register Salon Section -->
+            <section id="register-salon" class="dashboard-section">
+                <div class="section-header">
+                    <h1>Register New Salon</h1>
+                    <p>Add a new salon to your network</p>
+                </div>
+
+                <form id="salonRegistrationForm" class="salon-form" onsubmit="registerSalon(event)">
+                    <div class="form-grid">
+                        <div class="form-left">
+                            <div class="form-group">
+                                <label for="salonName">Salon Name *</label>
+                                <input type="text" id="salonName" name="salonName" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Salon Type *</label>
+                                <div class="radio-group" id="salonTypeGroup">
+                                    <label class="radio-item">
+                                        <input type="radio" name="salonType" value="men" required>
+                                        <span class="radio-custom"></span>
+                                        <i class="fas fa-male"></i>
+                                        <span class="radio-text">Men's Salon</span>
+                                    </label>
+                                    <label class="radio-item">
+                                        <input type="radio" name="salonType" value="women" required>
+                                        <span class="radio-custom"></span>
+                                        <i class="fas fa-female"></i>
+                                        <span class="radio-text">Women's Salon</span>
+                                    </label>
+                                    <label class="radio-item">
+                                        <input type="radio" name="salonType" value="unisex" required>
+                                        <span class="radio-custom"></span>
+                                        <i class="fas fa-users"></i>
+                                        <span class="radio-text">Unisex Salon</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="salonPhone">Phone Number *</label>
+                                <input type="tel" id="salonPhone" name="salonPhone" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="salonEmail">Email Address *</label>
+                                <input type="email" id="salonEmail" name="salonEmail" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="salonHours">Operating Hours *</label>
+                                <input type="text" id="salonHours" name="salonHours" placeholder="e.g., 9:00 AM - 8:00 PM" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Services Offered *</label>
+                                <div class="services-grid services-toggle" id="servicesToggle">
+                                    <label class="service-item">
+                                        <input type="checkbox" name="services" value="Haircut & Styling">
+                                        <i class="fas fa-cut"></i>
+                                        <span>Haircut & Styling</span>
+                                    </label>
+                                    <label class="service-item">
+                                        <input type="checkbox" name="services" value="Hair Coloring">
+                                        <i class="fas fa-paint-brush"></i>
+                                        <span>Hair Coloring</span>
+                                    </label>
+                                    <label class="service-item">
+                                        <input type="checkbox" name="services" value="Facial Treatment">
+                                        <i class="fas fa-spa"></i>
+                                        <span>Facial Treatment</span>
+                                    </label>
+                                    <label class="service-item">
+                                        <input type="checkbox" name="services" value="Manicure">
+                                        <i class="fas fa-hand-sparkles"></i>
+                                        <span>Manicure</span>
+                                    </label>
+                                    <label class="service-item">
+                                        <input type="checkbox" name="services" value="Pedicure">
+                                        <i class="fas fa-shoe-prints"></i>
+                                        <span>Pedicure</span>
+                                    </label>
+                                    <label class="service-item">
+                                        <input type="checkbox" name="services" value="Massage">
+                                        <i class="fas fa-hand-holding-heart"></i>
+                                        <span>Massage</span>
+                                    </label>
+                                    <label class="service-item">
+                                        <input type="checkbox" name="services" value="Makeup">
+                                        <i class="fas fa-magic"></i>
+                                        <span>Makeup</span>
+                                    </label>
+                                    <label class="service-item">
+                                        <input type="checkbox" name="services" value="Eyebrow Shaping">
+                                        <i class="fas fa-eye"></i>
+                                        <span>Eyebrow Shaping</span>
+                                    </label>
+                                    <label class="service-item">
+                                        <input type="checkbox" name="services" value="Beard Trim">
+                                        <i class="fas fa-beard"></i>
+                                        <span>Beard Trim</span>
+                                    </label>
+                                    <label class="service-item">
+                                        <input type="checkbox" name="services" value="Hair Spa">
+                                        <i class="fas fa-bath"></i>
+                                        <span>Hair Spa</span>
+                                    </label>
+                                    <label class="service-item">
+                                        <input type="checkbox" name="services" value="Skin Care">
+                                        <i class="fas fa-leaf"></i>
+                                        <span>Skin Care</span>
+                                    </label>
+                                    <label class="service-item">
+                                        <input type="checkbox" name="services" value="Waxing">
+                                        <i class="fas fa-sun"></i>
+                                        <span>Waxing</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Salon Images *</label>
+                                <div class="image-upload-container">
+                                    <div class="image-upload-area" onclick="document.getElementById('salonImages').click()">
+                                        <i class="fas fa-cloud-upload-alt"></i>
+                                        <p>Click to upload salon images</p>
+                                        <span>Upload 3-4 images (Max 5MB each)</span>
+                                    </div>
+                                    <input type="file" id="salonImages" name="salonImages" multiple accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+                                    <div class="image-preview-grid" id="imagePreviewGrid"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-right">
+                            <div class="form-group">
+                                <label for="salonAddress">Address *</label>
+                                <div class="address-input-container">
+                                    <input type="text" id="salonAddress" name="salonAddress" placeholder="Enter your salon address" required autocomplete="off">
+                                    <button type="button" class="use-location-btn" onclick="getCurrentLocation()">
+                                        <i class="fas fa-location-arrow"></i>
+                                        Use My Location
+                                    </button>
+                                </div>
+                                <div id="salonAddressSuggestions" class="address-suggestions"></div>
+                                <div class="map-container address-map">
+                                    <div id="salonMap" class="salon-map"></div>
+                                    <div class="map-instructions">
+                                        <i class="fas fa-info-circle"></i>
+                                        Click on the map to set your salon's exact location
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="location-coordinates">
+                                <div class="coordinate-item">
+                                    <label>Latitude:</label>
+                                    <span id="selectedLat">Not selected</span>
+                                </div>
+                                <div class="coordinate-item">
+                                    <label>Longitude:</label>
+                                    <span id="selectedLng">Not selected</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary" onclick="resetSalonForm()">
+                            <i class="fas fa-undo"></i>
+                            Reset Form
+                        </button>
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-save"></i>
+                            Register Salon
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Manage Salons Section -->
+            <section id="manage-salons" class="dashboard-section">
+                <div class="section-header">
+                    <h1>Manage Salons</h1>
+                    <p>View and manage all your registered salons</p>
+                </div>
+
+                <div class="salons-grid" id="salonsGrid">
+                    <!-- Dynamic salon cards will be loaded here -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add Appointment Modal -->
+    <div id="addAppointmentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Appointment</h3>
+                <span class="close" onclick="closeModal('addAppointmentModal')">&times;</span>
+            </div>
+            <form id="addAppointmentForm" onsubmit="addAppointment(event)">
+                <div class="form-group">
+                    <label for="customerName">Customer Name</label>
+                    <input type="text" id="customerName" name="customerName" required>
+                </div>
+                <div class="form-group">
+                    <label for="customerPhone">Phone Number</label>
+                    <input type="tel" id="customerPhone" name="customerPhone" required>
+                </div>
+                <div class="form-group">
+                    <label for="salonSelect">Select Salon</label>
+                    <select id="salonSelect" name="salonSelect" required>
+                        <option value="">Choose a salon</option>
+                        <!-- Dynamic salon options will be loaded here -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="serviceType">Service</label>
+                    <select id="serviceType" name="serviceType" required>
+                        <option value="">Select Service</option>
+                        <option value="Haircut & Styling">Haircut & Styling</option>
+                        <option value="Hair Coloring">Hair Coloring</option>
+                        <option value="Facial Treatment">Facial Treatment</option>
+                        <option value="Manicure">Manicure</option>
+                        <option value="Pedicure">Pedicure</option>
+                        <option value="Massage">Massage</option>
+                        <option value="Makeup">Makeup</option>
+                        <option value="Eyebrow Shaping">Eyebrow Shaping</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="appointmentDate">Date</label>
+                        <input type="date" id="appointmentDate" name="appointmentDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="appointmentTime">Time</label>
+                        <input type="time" id="appointmentTime" name="appointmentTime" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="appointmentNotes">Notes</label>
+                    <textarea id="appointmentNotes" name="appointmentNotes" rows="3"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('addAppointmentModal')">Cancel</button>
+                    <button type="submit" class="btn-primary">Add Appointment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Success/Error Toast -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Footer -->
+    <%- include('partials/footer') %>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="/js/main.js"></script>
+    
+    <script>
+    // Enhanced Salon Owner Dashboard JavaScript
+    
+    // Global Variables
+    let salonMap, salonMarker;
+    let selectedLocation = { lat: null, lng: null };
+    let currentSection = 'dashboard';
+    
+    // Dashboard Data
+    let dashboardData = {
+        appointments: [],
+        salons: [],
+        stats: {
+            total: 0,
+            approved: 0,
+            pending: 0,
+            cancelled: 0
+        }
+    };
+    
+    // Initialize Dashboard
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeDashboard();
+        // Load only real data, no mocks
+        setupEventListeners();
+        initializeSalonMap(); // Initialize map immediately
+        showSection('manage-salons');
+        loadSalons();
+    });
+    
+    // Section Navigation
+    function showSection(sectionName) {
+        // Hide all sections
+        document.querySelectorAll('.dashboard-section').forEach(section => {
+            section.classList.remove('active');
+        });
+        
+        // Remove active class from all nav items
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.classList.remove('active');
+        });
+        
+        // Show selected section
+        document.getElementById(sectionName).classList.add('active');
+        
+        // Add active class to selected nav item
+        document.querySelector(`[data-section="${sectionName}"]`).classList.add('active');
+        
+        currentSection = sectionName;
+        
+        // Load section-specific data
+        switch(sectionName) {
+            case 'dashboard':
+                loadDashboardData();
+                break;
+            case 'appointments':
+                loadAppointments();
+                break;
+            case 'register-salon':
+                // Ensure map is initialized and sized when section is shown
+                setTimeout(() => {
+                    if (!salonMap) {
+                        initializeSalonMap();
+                    } else {
+                        salonMap.invalidateSize();
+                    }
+                }, 150);
+                break;
+            case 'manage-salons':
+                loadSalons();
+                break;
+        }
+    }
+    
+    // Initialize Dashboard
+    function initializeDashboard() {
+        // Set default date for appointment form
+        const today = new Date();
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        
+        const dateInput = document.getElementById('appointmentDate');
+        if (dateInput) {
+            dateInput.min = tomorrow.toISOString().split('T')[0];
+        }
+        
+        // Set default time
+        const timeInput = document.getElementById('appointmentTime');
+        if (timeInput) {
+            const nextHour = new Date();
+            nextHour.setHours(nextHour.getHours() + 1, 0, 0, 0);
+            timeInput.value = nextHour.toTimeString().slice(0, 5);
+        }
+    }
+    
+    // Removed sample auto-fill. Using only real user inputs.
+    
+    // Setup Event Listeners
+    function setupEventListeners() {
+        // Mobile sidebar toggle (if needed)
+        const sidebarToggle = document.querySelector('.sidebar-toggle');
+        if (sidebarToggle) {
+            sidebarToggle.addEventListener('click', toggleSidebar);
+        }
+
+        // Salon Type card selection styling
+        const salonTypeGroup = document.getElementById('salonTypeGroup');
+        if (salonTypeGroup) {
+            salonTypeGroup.addEventListener('change', function(event) {
+                const labels = salonTypeGroup.querySelectorAll('.radio-item');
+                labels.forEach(l => l.classList.remove('selected'));
+                const checked = salonTypeGroup.querySelector('input[name="salonType"]:checked');
+                if (checked) {
+                    const label = checked.closest('.radio-item');
+                    if (label) label.classList.add('selected');
+                }
+            });
+        }
+
+        // Address autocomplete and suggestions
+        const addrInput = document.getElementById('salonAddress');
+        const suggBox = document.getElementById('salonAddressSuggestions');
+        if (addrInput && suggBox) {
+            let debounceTimer;
+            addrInput.addEventListener('input', function() {
+                const query = addrInput.value.trim();
+                clearTimeout(debounceTimer);
+                if (query.length < 3) { suggBox.style.display = 'none'; suggBox.innerHTML = ''; return; }
+                debounceTimer = setTimeout(async () => {
+                    try {
+                        const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=6&addressdetails=1`;
+                        const resp = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                        const results = await resp.json();
+                        if (!Array.isArray(results) || results.length === 0) { suggBox.style.display = 'none'; suggBox.innerHTML = ''; return; }
+                        suggBox.innerHTML = results.map(r => `
+                            <div class="address-suggestion" data-lat="${r.lat}" data-lon="${r.lon}">
+                                <i class=\"fas fa-map-marker-alt\"></i>
+                                <span>${r.display_name}</span>
+                            </div>
+                        `).join('');
+                        suggBox.style.display = 'block';
+                    } catch (e) {
+                        console.error('Autocomplete error', e);
+                        suggBox.style.display = 'none';
+                    }
+                }, 300);
+            });
+
+            suggBox.addEventListener('click', function(e) {
+                const item = e.target.closest('.address-suggestion');
+                if (!item) return;
+                const text = item.querySelector('span').textContent;
+                const lat = parseFloat(item.getAttribute('data-lat'));
+                const lon = parseFloat(item.getAttribute('data-lon'));
+                addrInput.value = text;
+                suggBox.style.display = 'none';
+                if (!isNaN(lat) && !isNaN(lon)) {
+                    setSalonLocation(lat, lon);
+                }
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!suggBox.contains(e.target) && e.target !== addrInput) {
+                    suggBox.style.display = 'none';
+                }
+            });
+        }
+    }
+    
+    // Load Dashboard Data
+    async function loadDashboardData() { /* real stats endpoint can replace this later */ }
+    
+    // Load Statistics
+    async function loadStats() {}
+    
+    // Load Recent Activity
+    async function loadRecentActivity() { renderRecentActivity([]); }
+    
+    // Render Recent Activity
+    function renderRecentActivity(activities) {
+        const activityList = document.getElementById('activityList');
+        if (!activityList) return;
+        
+        activityList.innerHTML = activities.map(activity => `
+            <div class="activity-item">
+                <div class="activity-icon">
+                    <i class="${activity.icon}"></i>
+                </div>
+                <div class="activity-content">
+                    <p>${activity.message}</p>
+                    <span class="activity-time">${activity.time}</span>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    // Update Dashboard UI
+    function updateDashboardUI() {
+        // Update stats
+        document.getElementById('totalAppointments').textContent = dashboardData.stats.total;
+        document.getElementById('approvedAppointments').textContent = dashboardData.stats.approved;
+        document.getElementById('pendingAppointments').textContent = dashboardData.stats.pending;
+        document.getElementById('cancelledAppointments').textContent = dashboardData.stats.cancelled;
+    }
+    
+    // Load Appointments
+    async function loadAppointments() {
+        try {
+            const res = await fetch('/api/appointments/owner');
+            if (!res.ok) throw new Error('Failed to load');
+            const appts = await res.json();
+            // Normalize into dashboardData shape expected by renderer
+            dashboardData.appointments = appts.map(a => ({
+                id: a._id,
+                customerName: (a.userId && (a.userId.name || a.userId.email)) || 'Customer',
+                service: (a.services || []).join(', '),
+                salon: (a.salonId && a.salonId.name) || 'Salon',
+                date: a.date,
+                time: a.time,
+                status: a.status
+            }));
+            // Update stats
+            dashboardData.stats.total = dashboardData.appointments.length;
+            dashboardData.stats.pending = dashboardData.appointments.filter(x=>x.status==='pending').length;
+            dashboardData.stats.approved = dashboardData.appointments.filter(x=>x.status==='approved').length;
+            dashboardData.stats.cancelled = dashboardData.appointments.filter(x=>x.status==='canceled').length;
+            updateDashboardUI();
+            renderAppointmentsTable(dashboardData.appointments);
+        } catch (e) {
+            console.error('Failed to load appointments', e);
+            renderAppointmentsTable([]);
+        }
+    }
+    
+    // Render Appointments Table
+    function renderAppointmentsTable(appointments) {
+        const tbody = document.getElementById('appointmentsTableBody');
+        if (!tbody) return;
+        
+        tbody.innerHTML = appointments.map(appointment => `
+            <tr>
+                <td>
+                    <div class="customer-info">
+                        <strong>${appointment.customerName}</strong>
+                    </div>
+                </td>
+                <td>${appointment.service}</td>
+                <td>${appointment.salon}</td>
+                <td>
+                    <div class="datetime-info">
+                        <div>${formatDate(appointment.date)}</div>
+                        <div class="time">${appointment.time}</div>
+                    </div>
+                </td>
+                <td>
+                    <span class="status-badge ${appointment.status}">
+                        ${appointment.status}
+                    </span>
+                </td>
+                <td>
+                    <div class="action-buttons">
+                        ${appointment.status === 'pending' ? `
+                            <button class="btn-approve" onclick="approveAppointment('${appointment.id}')">
+                                <i class="fas fa-check"></i> Approve
+                            </button>
+                            <button class="btn-cancel" onclick="cancelAppointment('${appointment.id}')">
+                                <i class="fas fa-times"></i> Cancel
+                            </button>
+                        ` : ''}
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+    
+    // Filter Appointments
+    function filterAppointments() {
+        const filter = document.getElementById('appointmentFilter').value;
+        let filteredAppointments = dashboardData.appointments;
+        
+        if (filter !== 'all') {
+            filteredAppointments = dashboardData.appointments.filter(apt => apt.status === filter);
+        }
+        
+        renderAppointmentsTable(filteredAppointments);
+    }
+    
+    // Approve Appointment
+    async function approveAppointment(id) {
+        try {
+            const res = await fetch(`/api/appointments/${id}/status`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: 'approved' })
+            });
+            if (!res.ok) throw new Error('Failed to approve');
+            await loadAppointments();
+            showToast('Appointment approved successfully!', 'success');
+        } catch (e) {
+            showToast('Could not approve appointment', 'error');
+        }
+    }
+    
+    // Cancel Appointment
+    async function cancelAppointment(id) {
+        try {
+            const res = await fetch(`/api/appointments/${id}/status`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: 'canceled' })
+            });
+            if (!res.ok) throw new Error('Failed to cancel');
+            await loadAppointments();
+            showToast('Appointment cancelled successfully!', 'success');
+        } catch (e) {
+            showToast('Could not cancel appointment', 'error');
+        }
+    }
+    
+    // Load Salons
+    async function loadSalons() {
+        try {
+            const resp = await fetch('/api/salons');
+            const salons = await resp.json();
+            dashboardData.salons = salons;
+            renderSalonsGrid(salons);
+        } catch (error) {
+            console.error('Error loading salons:', error);
+            renderSalonsGrid([]);
+        }
+    }
+    
+    // Render Salons Grid
+    function renderSalonsGrid(salons) {
+        const salonsGrid = document.getElementById('salonsGrid');
+        if (!salonsGrid) return;
+        
+        salonsGrid.innerHTML = salons.map(salon => `
+            <div class="salon-card">
+                <div class="salon-images">
+                    <i class="fas fa-store"></i>
+                </div>
+                <div class="salon-info">
+                    <h3 class="salon-name">${salon.name}</h3>
+                    <div class="salon-details">
+                        <div class="salon-detail">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>${salon.address}</span>
+                        </div>
+                        <div class="salon-detail">
+                            <i class="fas fa-phone"></i>
+                            <span>${salon.phone}</span>
+                        </div>
+                        <div class="salon-detail">
+                            <i class="fas fa-tag"></i>
+                            <span>${salon.type.charAt(0).toUpperCase() + salon.type.slice(1)} Salon</span>
+                        </div>
+                        <div class="salon-detail">
+                            <i class="fas fa-list"></i>
+                            <span>${salon.services.length} services</span>
+                        </div>
+                    </div>
+                    <div class="salon-actions">
+                        <button class="btn-edit" onclick="editSalon(${salon.id})">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="btn-delete" onclick="deleteSalon(${salon.id})">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    // Edit Salon
+    function editSalon(id) {
+        showToast('Edit salon feature coming soon!', 'success');
+    }
+    
+    // Delete Salon
+    function deleteSalon(id) {
+        if (confirm('Are you sure you want to delete this salon?')) {
+            dashboardData.salons = dashboardData.salons.filter(salon => salon.id !== id);
+            renderSalonsGrid(dashboardData.salons);
+            showToast('Salon deleted successfully!', 'success');
+        }
+    }
+    
+    // Salon Map Management
+    function initializeSalonMap() {
+        if (salonMap) return;
+        
+        try {
+            // Wait for the map container to be available
+            const mapContainer = document.getElementById('salonMap');
+            if (!mapContainer) {
+                console.log('Map container not found, retrying...');
+                setTimeout(initializeSalonMap, 500);
+                return;
+            }
+            
+            // Initialize map centered on a default location (e.g., India)
+            salonMap = L.map('salonMap').setView([20.5937, 78.9629], 5);
+            
+            // Add OpenStreetMap tiles
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(salonMap);
+            
+            // Add click event to set location
+            salonMap.on('click', function(e) {
+                setSalonLocation(e.latlng.lat, e.latlng.lng);
+            });
+            
+            console.log('Salon map initialized successfully');
+        } catch (error) {
+            console.error('Error initializing salon map:', error);
+        }
+    }
+    
+    function setSalonLocation(lat, lng) {
+        selectedLocation = { lat, lng };
+        
+        // Update coordinates display
+        document.getElementById('selectedLat').textContent = lat.toFixed(6);
+        document.getElementById('selectedLng').textContent = lng.toFixed(6);
+        
+        // Remove existing marker
+        if (salonMarker) {
+            salonMap.removeLayer(salonMarker);
+        }
+        
+        // Add new marker with popup showing salon name
+        const salonNameInput = document.getElementById('salonName');
+        const popupText = salonNameInput && salonNameInput.value ? salonNameInput.value : 'Salon Location';
+        salonMarker = L.marker([lat, lng]).addTo(salonMap);
+        salonMarker.bindPopup(popupText).openPopup();
+        
+        // Center map on selected location
+        salonMap.setView([lat, lng], 15);
+
+        // Autofill address via reverse geocoding on click as well
+        reverseGeocode(lat, lng);
+    }
+    
+    function getCurrentLocation() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    
+                    // Set location on map
+                    setSalonLocation(lat, lng);
+                    
+                    // Reverse geocode to get address
+                    reverseGeocode(lat, lng);
+                },
+                function(error) {
+                    showToast('Error getting location: ' + error.message, 'error');
+                }
+            );
+        } else {
+            showToast('Geolocation is not supported by this browser', 'error');
+        }
+    }
+    
+    async function reverseGeocode(lat, lng) {
+        try {
+            const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&addressdetails=1`);
+            const data = await response.json();
+            
+            if (data.display_name) {
+                document.getElementById('salonAddress').value = data.display_name;
+            }
+        } catch (error) {
+            console.error('Error reverse geocoding:', error);
+        }
+    }
+    
+    // Image Upload Management
+    function handleImageUpload(event) {
+        const files = event.target.files;
+        const previewGrid = document.getElementById('imagePreviewGrid');
+        
+        if (files.length === 0) return;
+        
+        // Validate file count
+        if (files.length > 4) {
+            showToast('Maximum 4 images allowed', 'error');
+            event.target.value = '';
+            return;
+        }
+        
+        // Validate file sizes
+        for (let file of files) {
+            if (file.size > 5 * 1024 * 1024) { // 5MB
+                showToast(`File ${file.name} is too large. Max size is 5MB`, 'error');
+                event.target.value = '';
+                return;
+            }
+        }
+        
+        // Clear previous previews
+        previewGrid.innerHTML = '';
+        
+        // Create previews
+        Array.from(files).forEach((file, index) => {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const previewContainer = document.createElement('div');
+                previewContainer.className = 'image-preview-item';
+                previewContainer.innerHTML = `
+                    <img src="${e.target.result}" alt="Salon Image ${index + 1}">
+                    <button type="button" class="remove-image-btn" onclick="removeImage(${index})">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                previewGrid.appendChild(previewContainer);
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+    
+    function removeImage(index) {
+        const input = document.getElementById('salonImages');
+        const dt = new DataTransfer();
+        
+        Array.from(input.files).forEach((file, i) => {
+            if (i !== index) {
+                dt.items.add(file);
+            }
+        });
+        
+        input.files = dt.files;
+        handleImageUpload({ target: { files: input.files } });
+    }
+    
+    // Enhanced Salon Registration
+    async function registerSalon(event) {
+        event.preventDefault();
+        
+        // Validate required fields
+        const formData = new FormData(event.target);
+        const salonData = {
+            salonName: formData.get('salonName'),
+            salonType: formData.get('salonType'),
+            salonPhone: formData.get('salonPhone'),
+            salonEmail: formData.get('salonEmail'),
+            salonHours: formData.get('salonHours'),
+            salonAddress: formData.get('salonAddress'),
+            salonServices: Array.from(formData.getAll('services')),
+            salonImages: formData.getAll('salonImages'),
+            location: selectedLocation
+        };
+        
+        // Validate location
+        if (!selectedLocation.lat || !selectedLocation.lng) {
+            showToast('Please select a location on the map', 'error');
+            return;
+        }
+        
+        // Validate services
+        if (salonData.salonServices.length === 0) {
+            showToast('Please select at least one service', 'error');
+            return;
+        }
+        
+        // Validate images
+        if (salonData.salonImages.length === 0) {
+            showToast('Please upload at least one salon image', 'error');
+            return;
+        }
+        
+        try {
+            const payload = {
+                name: salonData.salonName,
+                type: salonData.salonType,
+                phone: salonData.salonPhone,
+                email: salonData.salonEmail,
+                hours: salonData.salonHours,
+                address: salonData.salonAddress,
+                services: salonData.salonServices,
+                location: salonData.location
+            };
+            const resp = await fetch('/api/salons', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!resp.ok) throw new Error('Failed to save salon');
+            await loadSalons();
+            // Reset form
+            event.target.reset();
+            document.getElementById('imagePreviewGrid').innerHTML = '';
+            selectedLocation = { lat: null, lng: null };
+            document.getElementById('selectedLat').textContent = 'Not selected';
+            document.getElementById('selectedLng').textContent = 'Not selected';
+            
+            showToast('Salon registered successfully!', 'success');
+            
+            // Switch to manage salons section
+            showSection('manage-salons');
+            
+        } catch (error) {
+            console.error('Error registering salon:', error);
+            showToast('Error registering salon', 'error');
+        }
+    }
+    
+    // Reset Salon Form
+    function resetSalonForm() {
+        document.getElementById('salonRegistrationForm').reset();
+        document.getElementById('imagePreviewGrid').innerHTML = '';
+        selectedLocation = { lat: null, lng: null };
+        document.getElementById('selectedLat').textContent = 'Not selected';
+        document.getElementById('selectedLng').textContent = 'Not selected';
+        
+        if (salonMap && salonMarker) {
+            salonMap.removeLayer(salonMarker);
+            salonMarker = null;
+        }
+    }
+    
+    // Add Appointment
+    async function addAppointment(event) {
+        event.preventDefault();
+        
+        const formData = new FormData(event.target);
+        const appointmentData = {
+            customerName: formData.get('customerName'),
+            customerPhone: formData.get('customerPhone'),
+            salonSelect: formData.get('salonSelect'),
+            serviceType: formData.get('serviceType'),
+            appointmentDate: formData.get('appointmentDate'),
+            appointmentTime: formData.get('appointmentTime'),
+            appointmentNotes: formData.get('appointmentNotes')
+        };
+        
+        try {
+            // Simulate API call
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            
+            // Add to local appointments
+            const newAppointment = {
+                id: Date.now(),
+                customerName: appointmentData.customerName,
+                service: appointmentData.serviceType,
+                salon: appointmentData.salonSelect,
+                date: appointmentData.appointmentDate,
+                time: appointmentData.appointmentTime,
+                status: 'pending'
+            };
+            
+            dashboardData.appointments.unshift(newAppointment);
+            dashboardData.stats.total++;
+            dashboardData.stats.pending++;
+            
+            updateDashboardUI();
+            renderAppointmentsTable(dashboardData.appointments);
+            
+            closeModal('addAppointmentModal');
+            event.target.reset();
+            showToast('Appointment added successfully!', 'success');
+            
+        } catch (error) {
+            console.error('Error adding appointment:', error);
+            showToast('Error adding appointment', 'error');
+        }
+    }
+    
+    // Modal Management
+    function showModal(modalId) {
+        document.getElementById(modalId).style.display = 'block';
+    }
+    
+    function closeModal(modalId) {
+        document.getElementById(modalId).style.display = 'none';
+    }
+    
+    function showAddAppointmentModal() {
+        showModal('addAppointmentModal');
+    }
+    
+    // Utility Functions
+    function formatDate(dateString) {
+        const options = { year: 'numeric', month: 'short', day: 'numeric' };
+        return new Date(dateString).toLocaleDateString('en-US', options);
+    }
+    
+    function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        if (toast) {
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    }
+    
+    // Refresh All Data
+    function refreshAllData() {
+        loadDashboardData();
+        if (currentSection === 'appointments') loadAppointments();
+        if (currentSection === 'manage-salons') loadSalons();
+        showToast('All data refreshed!', 'success');
+    }
+    
+    // Close modals when clicking outside
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal')) {
+            event.target.style.display = 'none';
+        }
+    }
+    </script>
+</body>
+</html>

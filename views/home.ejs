@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salon Wala - Book Your Salon Appointment Easily</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/home.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <%- include('partials/navbar') %>
+
+    <!-- Image Slider -->
+    <section class="image-slider" id="home">
+        <div class="slider-container">
+            <div class="slide active">
+                <div class="slide-bg" style="background-image: url('/images/slider/slide1.jpg')"></div>
+                <div class="slide-content">
+                    <div class="slide-text">
+                        <h2 class="slide-title">Hair Salon</h2>
+                        <h3 class="slide-subtitle">Expert Hair Services</h3>
+                        <p class="slide-description">Professional cuts, coloring & styling</p>
+                        <a href="/book-appointment" class="slide-btn">Book Now</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="slide">
+                <div class="slide-bg" style="background-image: url('/images/slider/slide2.jpg')"></div>
+                <div class="slide-content">
+                    <div class="slide-text">
+                        <h2 class="slide-title">Beauty & Spa</h2>
+                        <h3 class="slide-subtitle">Complete Beauty</h3>
+                        <p class="slide-description">Facials, nails & relaxation</p>
+                        <a href="/book-appointment" class="slide-btn">Book Now</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="slide">
+                <div class="slide-bg" style="background-image: url('/images/slider/slide3.jpg')"></div>
+                <div class="slide-content">
+                    <div class="slide-text">
+                        <h2 class="slide-title">Bridal & Events</h2>
+                        <h3 class="slide-subtitle">Special Occasions</h3>
+                        <p class="slide-description">Wedding hair & makeup packages</p>
+                        <a href="/book-appointment" class="slide-btn">Book Now</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slider Navigation Dots -->
+        <div class="slider-dots">
+            <span class="dot active" data-slide="0"></span>
+            <span class="dot" data-slide="1"></span>
+            <span class="dot" data-slide="2"></span>
+        </div>
+    </section>
+    <div class="section-separator"></div>
+
+    <!-- Gallery Section -->
+    <section class="gallery" id="gallery">
+        <div class="container">
+            <h2 class="section-title">Our Salon Gallery</h2>
+            <div class="gallery-grid">
+                <div class="gallery-item">
+                    <img src="/images/1.png" alt="Gallery Image 1" class="gallery-img">
+                    <div class="gallery-label">Salon Interio</div>
+                </div>
+                <div class="gallery-item">
+                    <img src="/images/2.jpeg" alt="Gallery Image 2" class="gallery-img">
+                    <div class="gallery-label">Hair Styling</div>
+                </div>
+                <div class="gallery-item">
+                    <img src="/images/3.png" alt="Gallery Image 3" class="gallery-img">
+                    <div class="gallery-label">Makeup Service</div>
+                </div>
+                <div class="gallery-item">
+                    <img src="/images/4.png" alt="Gallery Image 4" class="gallery-img">
+                    <div class="gallery-label">Spa Treatment</div>
+                </div>
+                <div class="gallery-item">
+                    <img src="/images/5.png" alt="Gallery Image 5" class="gallery-img">
+                    <div class="gallery-label">Nail Art</div>
+                </div>
+                <div class="gallery-item">
+                    <img src="/images/6.png" alt="Gallery Image 6" class="gallery-img">
+                    <div class="gallery-label">Styling Station</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <div class="section-separator"></div>
+
+    <!-- Services Section -->
+    <section class="services" id="services">
+        <div class="container">
+            <h2 class="section-title">Services We Provide</h2>
+            <div class="services-grid">
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-cut"></i>
+                    </div>
+                    <h3>Haircut & Styling</h3>
+                    <p>Professional haircuts and styling services tailored to your unique style and preferences.</p>
+                    <a href="/book-appointment" class="service-btn">Book Now</a>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-spa"></i>
+                    </div>
+                    <h3>Hair Spa</h3>
+                    <p>Relaxing hair spa treatments to nourish and rejuvenate your hair from root to tip.</p>
+                    <a href="/book-appointment" class="service-btn">Book Now</a>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-palette"></i>
+                    </div>
+                    <h3>Makeup</h3>
+                    <p>Professional makeup services for special occasions, weddings, and everyday glamour.</p>
+                    <a href="/book-appointment" class="service-btn">Book Now</a>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <h3>Skin Care</h3>
+                    <p>Advanced skincare treatments and facials to maintain healthy, glowing skin.</p>
+                    <a href="/book-appointment" class="service-btn">Book Now</a>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-paint-brush"></i>
+                    </div>
+                    <h3>Nail Art</h3>
+                    <p>Creative nail art and manicure services to complete your perfect look.</p>
+                    <a href="/book-appointment" class="service-btn">Book Now</a>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-magic"></i>
+                    </div>
+                    <h3>Hair Color</h3>
+                    <p>Professional hair coloring services including highlights, lowlights, and full color.</p>
+                    <a href="/book-appointment" class="service-btn">Book Now</a>
+                </div>
+            </div>
+        </div>
+    </section>
+    <div class="section-separator"></div>
+
+    <!-- About Section (moved above footer) -->
+    <section class="services" id="about">
+        <div class="container">
+            <h2 class="section-title">About Salon Wala</h2>
+            <div style="max-width:900px;margin:0 auto;text-align:center;color:#555;line-height:1.8;">
+                We created this website to make salon booking simple, fast, and stress-free. In today’s busy world, waiting in long queues or calling multiple salons can waste valuable time. Our platform connects users with trusted salons in just a few clicks – helping you explore services, compare options, and book appointments instantly.<br><br>
+                Whether you need a quick haircut, a relaxing spa, or a beauty treatment, we make it easy to find and book the right salon near you. For salon owners, our system provides a powerful dashboard to manage appointments, approve or cancel bookings, and showcase their services online.<br><br>
+                Our mission is to save your time and make salon services more accessible – anytime, anywhere.
+            </div>
+        </div>
+    </section>
+    <div class="section-separator"></div>
+
+    <!-- Footer -->
+    <footer id="footer"></footer>
+    <%- include('partials/footer') %>
+
+    <script src="/js/main.js"></script>
+    <script>
+        // URL section navigation
+        (function(){
+            const params = new URLSearchParams(window.location.search);
+            const section = params.get('section');
+            if (section) {
+                const el = document.getElementById(section);
+                if (el) {
+                    setTimeout(()=> el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+                }
+            }
+        })();
+    </script>
+</body>
+</html>
